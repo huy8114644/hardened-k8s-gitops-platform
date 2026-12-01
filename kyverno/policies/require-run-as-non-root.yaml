@@ -20,9 +20,14 @@ spec:
         message: "Containers must run as a non-root user (runAsNonRoot: true)."
         pattern:
           spec:
-            =(securityContext):
+            securityContext:
               runAsNonRoot: true
+            =(ephemeralContainers):
+              - =(securityContext):
+                  =(runAsNonRoot): "true"
+            =(initContainers):
+              - =(securityContext):
+                  =(runAsNonRoot): "true"
             containers:
               - =(securityContext):
                   =(runAsNonRoot): "true"
-

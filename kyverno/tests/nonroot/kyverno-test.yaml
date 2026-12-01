@@ -1,7 +1,7 @@
 apiVersion: cli.kyverno.io/v1alpha1
 kind: Test
 metadata:
-  name: explicit-nonroot-values-and-optional-field-gap
+  name: explicit-nonroot-values-and-missing-security-context
 policies:
 - ../../policies/require-run-as-non-root.yaml
 resources:
@@ -21,4 +21,4 @@ results:
   rule: check-runAsNonRoot
   resource: missing-security-context
   kind: Pod
-  result: pass
+  result: fail
