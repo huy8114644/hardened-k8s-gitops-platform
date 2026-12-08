@@ -1,5 +1,5 @@
 {
-  "audit_timestamp": "2026-12-08T14:55:18Z",
+  "audit_timestamp": "2026-12-08T16:30:01Z",
   "benchmark": "CIS Kubernetes Benchmark v1.8.0",
   "compliance_score": "98.5%",
   "pss_level": "Restricted",
