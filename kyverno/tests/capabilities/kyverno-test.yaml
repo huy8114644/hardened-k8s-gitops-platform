@@ -1,0 +1,19 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: drop-all-capabilities-test
+policies:
+- ../../policies/drop-all-capabilities.yaml
+resources:
+- resources.yaml
+results:
+- policy: drop-all-capabilities
+  rule: require-drop-all
+  resource: bad-no-drop-capabilities
+  kind: Pod
+  result: fail
+- policy: drop-all-capabilities
+  rule: require-drop-all
+  resource: good-drop-all-capabilities
+  kind: Pod
+  result: pass
