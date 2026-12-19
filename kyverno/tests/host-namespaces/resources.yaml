@@ -1,0 +1,45 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-host-network
+  namespace: production
+spec:
+  hostNetwork: true
+  containers:
+    - name: app
+      image: nginx:1.25
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-host-pid
+  namespace: production
+spec:
+  hostPID: true
+  containers:
+    - name: app
+      image: nginx:1.25
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-host-ipc
+  namespace: production
+spec:
+  hostIPC: true
+  containers:
+    - name: app
+      image: nginx:1.25
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-no-host-namespaces
+  namespace: production
+spec:
+  hostNetwork: false
+  hostPID: false
+  hostIPC: false
+  containers:
+    - name: app
+      image: nginx:1.25
