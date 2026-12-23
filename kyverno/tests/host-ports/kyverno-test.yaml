@@ -1,0 +1,19 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: disallow-host-ports
+policies:
+  - ../../policies/disallow-host-ports.yaml
+resources:
+  - resources.yaml
+results:
+  - policy: disallow-host-ports
+    rule: host-ports
+    resource: pod-with-host-port
+    kind: Pod
+    result: fail
+  - policy: disallow-host-ports
+    rule: host-ports
+    resource: pod-without-host-port
+    kind: Pod
+    result: pass
