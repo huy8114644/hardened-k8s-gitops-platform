@@ -1,0 +1,41 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-proc-mount
+  annotations:
+    policies.kyverno.io/title: Disallow procMount
+    policies.kyverno.io/category: Pod Security Standards (Baseline)
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/description: >-
+      The default /proc masks are set up to reduce attack surface and should be
+      respected. Setting procMount to Unmasked bypasses these protections.
+      The fields spec.containers[*].securityContext.procMount,
+      spec.initContainers[*].securityContext.procMount, and
+      spec.ephemeralContainers[*].securityContext.procMount must be unset or set to Default.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: check-proc-mount
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      validate:
+        message: >-
+          Changing the procMount type is disallowed. The fields
+          spec.containers[*].securityContext.procMount,
+          spec.initContainers[*].securityContext.procMount, and
+          spec.ephemeralContainers[*].securityContext.procMount must be unset or set to Default.
+        pattern:
+          spec:
+            =(ephemeralContainers):
+              - =(securityContext):
+                  =(procMount): Default
+            =(initContainers):
+              - =(securityContext):
+                  =(procMount): Default
+            containers:
+              - =(securityContext):
+                  =(procMount): Default
