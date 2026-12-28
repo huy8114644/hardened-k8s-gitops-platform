@@ -1,16 +1,23 @@
 name: Kubernetes policy validation
+
 on:
   push:
+    branches: [ main, 'auto/**' ]
   pull_request:
+    branches: [ main ]
   schedule:
     - cron: '42 3 * * 1'
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   validate-policies:
-    name: YAML checks and Kyverno fixtures
+    name: YAML checks and Kyverno v1.14.4 fixtures
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,13 +28,25 @@ jobs:
           release: v1.14.4
       - run: make setup
       - run: make test
+
   misconfiguration-scan:
+    name: Trivy K8s misconfiguration scan (SARIF)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
     steps:
       - uses: actions/checkout@v4
-      - uses: aquasecurity/trivy-action@master
+      - uses: aquasecurity/trivy-action@0.28.0
         with:
           scan-type: config
           scan-ref: network-policies
+          format: sarif
+          output: trivy-k8s.sarif
           severity: HIGH,CRITICAL
           exit-code: '1'
+      - if: always() && hashFiles('trivy-k8s.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-k8s.sarif
+          category: trivy-k8s-config

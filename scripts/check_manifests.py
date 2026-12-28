@@ -1,4 +1,4 @@
-"""Offline structure checks; semantic behavior is tested by Kyverno CLI."""
+"""Offline structure checks for Kyverno policies, tests, NetworkPolicies and Falco rules."""
 from pathlib import Path
 import yaml
 
@@ -27,7 +27,25 @@ def main():
     assert baseline["spec"]["podSelector"] == {}
     assert set(baseline["spec"]["policyTypes"]) == {"Ingress", "Egress"}
     assert not baseline["spec"].get("ingress") and not baseline["spec"].get("egress")
-    print(f"Parsed {len(documents)} configuration files; baseline structure checks passed")
+
+    # Validate Kyverno CLI v1alpha1 test manifests so schema regressions fail locally before CI
+    test_manifests = sorted((ROOT / "kyverno/tests").glob("*/kyverno-test.yaml"))
+    assert test_manifests, "Expected at least one kyverno-test.yaml fixture"
+    for test_path in test_manifests:
+        spec = yaml.safe_load(test_path.read_text())
+        assert spec.get("apiVersion") == "cli.kyverno.io/v1alpha1", test_path
+        assert spec.get("kind") == "Test", test_path
+        assert isinstance(spec.get("policies"), list) and spec["policies"], test_path
+        assert isinstance(spec.get("resources"), list) and spec["resources"], test_path
+        assert isinstance(spec.get("results"), list) and spec["results"], test_path
+        for rel in spec["policies"] + spec["resources"]:
+            resolved = (test_path.parent / rel).resolve()
+            assert resolved.is_file(), f"Missing fixture reference {rel} in {test_path}"
+
+    print(
+        f"Parsed {len(documents)} configuration files and {len(test_manifests)} Kyverno test suites; "
+        "baseline structure checks passed"
+    )
 
 
 if __name__ == "__main__":
